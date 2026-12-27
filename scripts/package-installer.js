@@ -9,6 +9,7 @@ if (path.dirname(stage) !== path.resolve(root, "dist") || path.basename(stage) !
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(path.join(stage, "scripts"), { recursive: true });
 fs.cpSync(path.join(root, "plugin"), path.join(stage, "plugin"), { recursive: true });
+fs.copyFileSync(path.join(root, "LICENSE"), path.join(stage, "plugin", "LICENSE"));
 fs.copyFileSync(path.join(root, "installer/Install.cmd"), path.join(stage, "安装.cmd"));
 fs.copyFileSync(path.join(root, "installer/Uninstall.cmd"), path.join(stage, "卸载.cmd"));
 fs.copyFileSync(path.join(root, "installer/README.txt"), path.join(stage, "安装说明.txt"));

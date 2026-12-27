@@ -1,6 +1,7 @@
 {
   "name": "ps7ce-ai",
   "version": "0.6.2",
+  "license": "MIT",
   "private": true,
   "description": "Photoshop UXP local image editing with bundled ComfyUI workflows",
   "scripts": {

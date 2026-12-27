@@ -53,3 +53,7 @@ npm.cmd run package:installer
 ```
 
 安装包和 SHA-256 校验文件生成在 `dist/`。自动化测试不需要模型权重。完整出图需要在 Photoshop 和 ComfyUI 中验证。
+
+## 许可证
+
+Ps7CE-AI 插件（含已发布的 0.6.2 版）采用 [MIT 许可证](LICENSE)。分发插件或其主要部分时，请保留版权声明和许可全文。Photoshop、ComfyUI 和模型权重各自遵循原有许可。
