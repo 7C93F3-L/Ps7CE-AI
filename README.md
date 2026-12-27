@@ -4,6 +4,10 @@
 
 **[下载 Windows 安装包](https://github.com/7C93F3-L/Ps7CE-AI/releases/download/v0.6.2/Ps7CE-AI-0.6.2-Windows.zip)** · [版本说明与 SHA-256 校验文件](https://github.com/7C93F3-L/Ps7CE-AI/releases/latest)
 
+| 主面板 · 编辑合成 | 设置 · ComfyUI 与模型 |
+| :---: | :---: |
+| ![Ps7CE-AI 主面板](screenshots/main.png) | ![Ps7CE-AI 设置页](screenshots/settings.png) |
+
 ## 安装
 
 需要 Windows、Photoshop 25.0 或更高版本，以及已配好所需模型的 [ComfyUI](https://github.com/Comfy-Org/ComfyUI)。插件自带工作流，安装包不含 ComfyUI 和模型权重。
