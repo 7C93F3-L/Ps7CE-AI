@@ -1,0 +1,11 @@
+{
+  "name": "ps7ce-ai",
+  "version": "0.6.2",
+  "private": true,
+  "description": "Photoshop UXP local image editing with bundled ComfyUI workflows",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "package:installer": "node scripts/package-installer.js"
+  }
+}
