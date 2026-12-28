@@ -167,6 +167,11 @@ sp-textfield { flex: 0 0 auto; width: 100%; min-width: 0; margin-bottom: 16px; }
 .settings-about { border-top: 1px solid var(--uxp-host-border-color, #444); padding-top: 12px; margin-top: 16px; }
 .settings-about p { margin: 0; }
 .settings-about p + p { margin-top: 4px; }
+.project-links { display: flex; flex-direction: row; margin-top: var(--ps7ce-block-gap); }
+.project-links sp-action-button[quiet] { min-width: 0; margin: 0; padding: 0 10px; background-color: transparent; }
+.project-links sp-action-button[quiet]:hover { color: var(--ps7ce-title); background-color: var(--ps7ce-selected-bg); }
+.project-links sp-action-button[quiet][disabled] { color: var(--ps7ce-muted); background-color: transparent; }
+.project-links #project-release { margin-left: var(--ps7ce-block-gap); }
 footer {
   display: flex; flex-direction: column; align-items: stretch;
   flex: 0 0 auto; min-width: 0; padding: 9px 12px 4px;

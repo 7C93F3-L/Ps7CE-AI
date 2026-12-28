@@ -82,7 +82,7 @@ function panel({ models, preferences = {}, check = async () => {}, failFile, fai
     assert.equal(frames.length, 0, "layout should settle");
   };
   vm.runInNewContext(scriptOverride || fs.readFileSync(path.resolve(__dirname, "../plugin/main.js"), "utf8"), {
-    URL: urls, Blob,
+    URL: urls, Blob, fetch: (...args) => uxp.fetch(...args),
     window: { addEventListener: body.addEventListener }, requestAnimationFrame: fn => frames.push(fn),
     require: name => models && name === "./src/models/registry" ? { ...require("../plugin/src/models/registry"), registry: models } : name === "uxp" ? uxp : name === "./src/photoshop" ? ps : name === "./src/comfy" ? { ComfyClient: Client } : require("../plugin/" + name.slice(2)),
     document: { body, createElement: dynamic, getElementById: id => { assert.ok(elements[id], "missing element " + id); return elements[id]; } },
@@ -91,6 +91,86 @@ function panel({ models, preferences = {}, check = async () => {}, failFile, fai
   show();
   return { Client, uxp, elements, graphs, writes, captures, applied, binding, qualitySources, freeSources, choose, show, errors, ps, snapshot, uploads, stored, styles, panelEvents, body, flushLayout };
 }
+
+function published(version) {
+  const name = "Ps7CE-AI-" + version + "-Windows.zip";
+  const url = "https://github.com/7C93F3-L/Ps7CE-AI/releases/download/v" + version + "/" + name;
+  return { tag_name: "v" + version, assets: [{ name, state: "uploaded", browser_download_url: url }] };
+}
+
+test("settings check on demand and require a separate click for the Windows ZIP", async () => {
+  const { elements: e, uxp } = panel(), urls = [];
+  const button = e["project-release"], release = published("10.0.1");
+  const permissions = require("../plugin/manifest.json").requiredPermissions.launchProcess;
+  assert.ok(permissions.schemes.includes("https") && permissions.extensions.includes(".cmd"));
+  uxp.shell.openExternal = async url => { urls.push(url); return ""; };
+  const requests = [];
+  uxp.fetch = async url => { requests.push(url); return { ok: true, json: async () => release }; };
+  e["toggle-settings"].events.click();
+  assert.deepEqual(urls, []);
+  assert.deepEqual(requests, []);
+  await e["project-home"].events.click();
+  const checking = button.events.click();
+  assert.ok(button.disabled);
+  await button.events.click();
+  await checking;
+  assert.deepEqual(urls, ["https://github.com/7C93F3-L/Ps7CE-AI"]);
+  assert.equal(button.textContent, "点击下载");
+  assert.match(e["update-note"].textContent, /10\.0\.1/);
+  await button.events.click();
+  assert.deepEqual(requests, ["https://api.github.com/repos/7C93F3-L/Ps7CE-AI/releases/latest"]);
+  assert.equal(urls[1], release.assets[0].browser_download_url);
+  assert.ok(e["project-link-error"].classList.contains("hidden"));
+  e["toggle-settings"].events.click();
+  e["toggle-settings"].events.click();
+  assert.equal(button.textContent, "检查更新");
+  assert.ok(e["update-note"].classList.contains("hidden"));
+});
+
+test("checks are retryable after errors, current version and unavailable installers", async () => {
+  const { elements: e, uxp } = panel(), button = e["project-release"];
+  e["toggle-settings"].events.click();
+  const bad = published("10.2.0");
+  bad.assets[0].browser_download_url = "https://example.org/other.zip";
+  for (const [release, message] of [
+    [null, /检查失败/], [{ tag_name: "v1.0.0-rc" }, /检查失败/],
+    [published(require("../plugin/manifest.json").version), /已是最新版/],
+    [published("0.0.1"), /已是最新版/], [bad, /暂无安装包/]
+  ]) {
+    uxp.fetch = async () => ({ ok: !!release, status: 403, json: async () => release });
+    await button.events.click();
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, "检查更新");
+    assert.match(e["update-note"].textContent, message);
+  }
+});
+
+test("update check compares numeric components and times out even while reading the body", async () => {
+  const { checkUpdate } = require("../plugin/src/update");
+  const result = await checkUpdate("0.6.9", async () => ({ ok: true, json: async () => published("0.6.10") }));
+  assert.equal(result.version, "0.6.10");
+  await assert.rejects(checkUpdate("0.6.2", async () => ({ ok: true, json: () => new Promise(() => {}) }), 10), /超时/);
+});
+
+test("a blocked project link shows local feedback without replacing task status", async () => {
+  const { elements: e, uxp } = panel(), hint = e["project-link-error"];
+  e["toggle-settings"].events.click();
+  const previous = e.status.textContent;
+  uxp.shell.openExternal = async () => "denied";
+  await e["project-home"].events.click();
+  assert.ok(!hint.classList.contains("hidden"));
+  assert.match(hint.textContent, /项目主页/);
+  uxp.fetch = async () => ({ ok: true, json: async () => published("10.0.1") });
+  await e["project-release"].events.click();
+  uxp.shell.openExternal = async () => { throw Error("no browser"); };
+  await e["project-release"].events.click();
+  assert.ok(!hint.classList.contains("hidden"));
+  assert.match(hint.textContent, /下载链接/);
+  assert.equal(e.status.textContent, previous);
+  uxp.shell.openExternal = async () => "";
+  await e["project-release"].events.click();
+  assert.ok(hint.classList.contains("hidden"));
+});
 
 test("free ratio follows the image preference across models and locks to canvas only for text", async () => {
   const p = panel(), e = p.elements, row = e["free-ratio-section"];

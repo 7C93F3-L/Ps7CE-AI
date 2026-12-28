@@ -2,7 +2,7 @@
 
 在 Photoshop 里用选区、图层和画板操作 ComfyUI。可以移除画面中的物体、替换背景、扩图，或根据参考图创作新画面。生成结果回填到 Photoshop，便于继续调整。
 
-**[下载 Windows 安装包](https://github.com/7C93F3-L/Ps7CE-AI/releases/download/v0.6.2/Ps7CE-AI-0.6.2-Windows.zip)** · [版本说明与 SHA-256 校验文件](https://github.com/7C93F3-L/Ps7CE-AI/releases/latest)
+**[下载 Windows 安装包](https://github.com/7C93F3-L/Ps7CE-AI/releases/download/v0.6.3/Ps7CE-AI-0.6.3-Windows.zip)** · [版本说明与 SHA-256 校验文件](https://github.com/7C93F3-L/Ps7CE-AI/releases/latest)
 
 | 主面板 · 编辑合成 | 设置 · ComfyUI 与模型 |
 | :---: | :---: |
@@ -12,12 +12,14 @@
 
 需要 Windows、Photoshop 25.0 或更高版本，以及已配好所需模型的 [ComfyUI](https://github.com/Comfy-Org/ComfyUI)。插件自带工作流，安装包不含 ComfyUI 和模型权重。
 
-1. 下载 **Ps7CE-AI-0.6.2-Windows.zip**，完整解压。
+1. 下载 **Ps7CE-AI-0.6.3-Windows.zip**，完整解压。
 2. 保存工作并退出 Photoshop，双击 **安装.cmd**。更新时直接覆盖安装，保留原设置。
 3. 打开 Photoshop，在 **增效工具 → Ps7CE-AI** 中打开面板。
 4. 启动 ComfyUI，点击 **检查连接**。默认地址为 `http://127.0.0.1:8188`。端口或主机不同时，在 **设置 → ComfyUI 设置** 中填写完整地址。
 
 安装脚本将 UXP 插件登记到当前 Windows 用户的 Photoshop 插件列表。安装完成后可删除解压目录。卸载时先退出 Photoshop，再双击 **卸载.cmd**。**卸载会一并清除插件设置、缓存和安装备份。**
+
+从 0.6.3 起，设置页底部的 **项目主页** 可打开 GitHub 仓库。只有按下 **检查更新** 后，插件才会查询 GitHub 最新正式版。发现新版后，按钮变为 **点击下载**，再次按下即可通过浏览器下载 Windows 安装包。插件不会自动安装。
 
 ## 开始使用
 

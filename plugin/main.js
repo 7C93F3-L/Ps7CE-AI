@@ -9,7 +9,10 @@ const { loadSettings, taskSettings, saveModel, SERVER_KEY } = require("./src/mod
 const { encodePNG } = require("./src/png");
 const { createModelPanel } = require("./src/model-panel");
 const { createPromptLayout } = require("./src/prompt-layout");
+const { PROJECT_URL, checkUpdate } = require("./src/update");
 const EDITOR_KEY = "ps7ce.editor.v1";
+const version = require("./manifest.json").version;
+let downloadUrl = null;
 const upscaler = registry.resolve("upscaler");
 let editor = registry.resolve("editor"), modelPanel = null;
 const modelFields = new Map();
@@ -78,6 +81,43 @@ function listen(id, type, listener) {
   const key = id + ":" + type;
   if (boundEvents.has(key)) return;
   $(id).addEventListener(type, listener); boundEvents.add(key);
+}
+async function openProjectLink(url, label) {
+  const hint = $("project-link-error");
+  hint.classList.add("hidden");
+  try {
+    const error = await shell.openExternal(url, "在浏览器中打开 Ps7CE-AI 的 GitHub " + label);
+    if (!error) return;
+  } catch (_) { /* UXP may also reject the request. */ }
+  hint.textContent = "未能打开" + label + "，请检查浏览器或 PS 授权。";
+  hint.classList.toggle("hidden", false);
+}
+function setDownload(url) {
+  downloadUrl = url;
+  const button = $("project-release");
+  button.textContent = url ? "点击下载" : "检查更新";
+  button.setAttribute("title", url ? "在浏览器中下载 Windows 安装包" : "在 GitHub 检查最新正式版");
+}
+async function handleUpdate() {
+  const button = $("project-release"), note = $("update-note");
+  if (button.disabled) return;
+  if (downloadUrl) return openProjectLink(downloadUrl, "新版安装包下载链接");
+  $("project-link-error").classList.add("hidden");
+  setDisabled("project-release", true);
+  button.textContent = "检查中…";
+  note.classList.add("hidden");
+  try {
+    const update = await checkUpdate(version, fetch);
+    setDownload(update && update.download);
+    note.textContent = !update ? "已是最新版" : downloadUrl
+      ? "发现新版本 " + update.version : "新版 " + update.version + " 暂无安装包，请稍后重试。";
+  } catch (_) {
+    setDownload(null);
+    note.textContent = "检查失败，请稍后重试或前往项目主页。";
+  } finally {
+    note.classList.toggle("hidden", false);
+    setDisabled("project-release", false);
+  }
 }
 // Native action buttons expose each mode directly; aria-pressed reflects selection.
 function setChoice(id, value) {
@@ -911,7 +951,9 @@ function init() {
       try { localStorage.setItem(PREVIEW_KEY, previewEnabled ? "on" : "off"); }
       catch (_) { status("预览设置仅本次生效。", true); }
     });
-    $("plugin-version").textContent = "版本 " + require("./manifest.json").version;
+    $("plugin-version").textContent = "版本 " + version;
+    listen("project-home", "click", () => openProjectLink(PROJECT_URL, "项目主页"));
+    listen("project-release", "click", handleUpdate);
     let upscaleSaved = {};
     if (upscaler) {
       try { upscaleSaved = JSON.parse(localStorage.getItem(upscaler.optionsKey)) || {}; } catch (_) { /* Recover malformed quick settings. */ }
@@ -1045,6 +1087,11 @@ function init() {
         status("已保留上次有效分辨率。", true);
       }
       $("settings").classList.toggle("hidden", !open);
+      $("project-link-error").classList.add("hidden");
+      if (open && !$("project-release").disabled) {
+        setDownload(null);
+        $("update-note").classList.add("hidden");
+      }
       $("panel-content").scrollTop = 0;
       updateOperation();
       $("toggle-settings").textContent = open ? "返回" : "设置";
